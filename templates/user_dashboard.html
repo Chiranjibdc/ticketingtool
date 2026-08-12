@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My Tickets{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My Tickets</h1>
+  <a class="btn btn-primary" href="{{ url_for('new_ticket') }}">+ New Ticket</a>
+</div>
+
+{% if tickets %}
+<table class="table">
+  <thead>
+    <tr><th>#</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Agent</th><th>Updated</th></tr>
+  </thead>
+  <tbody>
+    {% for ticket in tickets %}
+    <tr>
+      <td><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">#{{ ticket.id }}</a></td>
+      <td><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">{{ ticket.subject }}</a></td>
+      <td>{{ ticket.category }}</td>
+      <td><span class="pill priority-{{ ticket.priority }}">{{ ticket.priority }}</span></td>
+      <td><span class="pill status-{{ ticket.status }}">{{ STATUS_LABELS[ticket.status] }}</span></td>
+      <td>{{ ticket.agent_name or "Unassigned" }}</td>
+      <td>{{ ticket.updated_at }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">You haven't submitted any tickets yet.</p>
+{% endif %}
+{% endblock %}

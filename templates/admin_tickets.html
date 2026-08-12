@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}All Tickets{% endblock %}
+{% block content %}
+<h1>All Tickets</h1>
+
+{% if tickets %}
+<table class="table">
+  <thead>
+    <tr><th>#</th><th>Subject</th><th>Requester</th><th>Priority</th><th>Status</th><th>Agent</th><th>Reassign</th></tr>
+  </thead>
+  <tbody>
+    {% for ticket in tickets %}
+    <tr>
+      <td><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">#{{ ticket.id }}</a></td>
+      <td><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">{{ ticket.subject }}</a></td>
+      <td>{{ ticket.requester_name }}</td>
+      <td><span class="pill priority-{{ ticket.priority }}">{{ ticket.priority }}</span></td>
+      <td><span class="pill status-{{ ticket.status }}">{{ STATUS_LABELS[ticket.status] }}</span></td>
+      <td>{{ ticket.agent_name or "Unassigned" }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_assign_ticket', ticket_id=ticket.id) }}" class="inline-form">
+          <select name="agent_id">
+            <option value="">Unassigned</option>
+            {% for agent in agents %}
+              <option value="{{ agent.id }}" {% if ticket.assigned_agent_id == agent.id %}selected{% endif %}>{{ agent.name }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-small">Set</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No tickets yet.</p>
+{% endif %}
+{% endblock %}

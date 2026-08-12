@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if ticket %}Edit Ticket{% else %}New Ticket{% endif %}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{% if ticket %}Edit Ticket #{{ ticket.id }}{% else %}Submit a New Ticket{% endif %}</h1>
+  <form method="post">
+    <label>Subject
+      <input type="text" name="subject" required value="{{ form.subject or '' }}">
+    </label>
+    <label>Description
+      <textarea name="description" rows="6" required>{{ form.description or '' }}</textarea>
+    </label>
+    <div class="form-row">
+      <label>Category
+        <select name="category" required>
+          <option value="" disabled {% if not form.category %}selected{% endif %}>Choose one</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {% if form.category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Priority
+        <select name="priority" required>
+          {% for p in priorities %}
+            <option value="{{ p }}" {% if (form.priority or 'medium') == p %}selected{% endif %}>{{ p|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary">{% if ticket %}Save Changes{% else %}Submit Ticket{% endif %}</button>
+    {% if ticket %}
+      <a class="btn" href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">Cancel</a>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

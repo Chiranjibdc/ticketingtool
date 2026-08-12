@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+
+<table class="table">
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Change role</th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.name }}</td>
+      <td>{{ u.email }}</td>
+      <td><span class="pill role-{{ u.role }}">{{ u.role }}</span></td>
+      <td>{{ u.created_at }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_update_role', user_id=u.id) }}" class="inline-form">
+          <select name="role">
+            <option value="user" {% if u.role == 'user' %}selected{% endif %}>user</option>
+            <option value="agent" {% if u.role == 'agent' %}selected{% endif %}>agent</option>
+            <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+          </select>
+          <button type="submit" class="btn btn-small">Save</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

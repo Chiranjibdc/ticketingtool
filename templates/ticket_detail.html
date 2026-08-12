@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>#{{ ticket.id }} — {{ ticket.subject }}</h1>
+  {% if can_edit_or_delete %}
+  <div class="head-actions">
+    <a class="btn" href="{{ url_for('edit_ticket', ticket_id=ticket.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('delete_ticket', ticket_id=ticket.id) }}"
+          onsubmit="return confirm('Delete this ticket? This cannot be undone.');" class="inline-form">
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="ticket-meta">
+  <span class="pill status-{{ ticket.status }}">{{ STATUS_LABELS[ticket.status] }}</span>
+  <span class="pill priority-{{ ticket.priority }}">{{ ticket.priority }} priority</span>
+  <span class="pill">{{ ticket.category }}</span>
+  <span class="muted">Requested by {{ ticket.requester_name }} on {{ ticket.created_at }}</span>
+  <span class="muted">Agent: {{ ticket.agent_name or "Unassigned" }}</span>
+</div>
+
+<div class="card">
+  <p class="description">{{ ticket.description }}</p>
+</div>
+
+{% if can_manage %}
+<div class="card manage-panel">
+  <h2>Manage</h2>
+  <div class="form-row">
+    <form method="post" action="{{ url_for('reassign_ticket', ticket_id=ticket.id) }}" class="inline-form">
+      <label>Reassign to
+        <select name="agent_id">
+          {% for agent in agents %}
+            <option value="{{ agent.id }}" {% if ticket.assigned_agent_id == agent.id %}selected{% endif %}>{{ agent.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn btn-small">Reassign</button>
+    </form>
+
+    <form method="post" action="{{ url_for('update_status', ticket_id=ticket.id) }}" class="inline-form">
+      <label>Status
+        <select name="status">
+          {% for s in statuses %}
+            <option value="{{ s }}" {% if ticket.status == s %}selected{% endif %}>{{ STATUS_LABELS[s] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn btn-small">Update</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<h2>Conversation</h2>
+<div class="comments">
+  {% for c in comments %}
+  <div class="comment">
+    <div class="comment-head">
+      <strong>{{ c.author_name }}</strong>
+      <span class="pill role-{{ c.author_role }}">{{ c.author_role }}</span>
+      <span class="muted">{{ c.created_at }}</span>
+    </div>
+    <p>{{ c.body }}</p>
+  </div>
+  {% else %}
+  <p class="empty">No replies yet.</p>
+  {% endfor %}
+</div>
+
+{% if can_respond %}
+<form method="post" action="{{ url_for('add_comment', ticket_id=ticket.id) }}" class="card">
+  <label>Add a reply
+    <textarea name="body" rows="4" required placeholder="Write your reply..."></textarea>
+  </label>
+  <button type="submit" class="btn btn-primary">Post Reply</button>
+</form>
+{% elif ticket.status == 'closed' %}
+<p class="empty">This ticket is closed.</p>
+{% endif %}
+{% endblock %}

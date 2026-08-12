@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HubSpot Ticket Desk{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">🎫 HubSpot Ticket Desk</a>
+      {% if current_user %}
+      <nav class="nav">
+        {% if current_user.role == 'user' %}
+          <a href="{{ url_for('my_tickets') }}">My Tickets</a>
+          <a href="{{ url_for('new_ticket') }}">New Ticket</a>
+        {% elif current_user.role == 'agent' %}
+          <a href="{{ url_for('agent_queue') }}">My Queue</a>
+        {% elif current_user.role == 'admin' %}
+          <a href="{{ url_for('admin_tickets') }}">All Tickets</a>
+          <a href="{{ url_for('admin_users') }}">Users</a>
+        {% endif %}
+      </nav>
+      <div class="who">
+        <span class="pill role-{{ current_user.role }}">{{ current_user.role }}</span>
+        <span>{{ current_user.name }}</span>
+        <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
